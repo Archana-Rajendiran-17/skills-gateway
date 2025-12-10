@@ -31,6 +31,43 @@
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>
         <div id="root"></div>
+        <script>
+            // Remove the Emergent badge when DOM is loaded
+            function removeEmergentBadge() {
+                const badge = document.getElementById('emergent-badge');
+                if (badge) {
+                    badge.remove();
+                }
+            }
+            
+            // Try to remove immediately
+            removeEmergentBadge();
+            
+            // Also try after DOM is loaded
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', removeEmergentBadge);
+            }
+            
+            // Use MutationObserver to catch dynamically injected badge
+            const observer = new MutationObserver(function(mutations) {
+                removeEmergentBadge();
+            });
+            
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+            
+            // Also try periodically for the first few seconds
+            let attempts = 0;
+            const interval = setInterval(function() {
+                removeEmergentBadge();
+                attempts++;
+                if (attempts > 10) {
+                    clearInterval(interval);
+                }
+            }, 500);
+        </script>
         <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

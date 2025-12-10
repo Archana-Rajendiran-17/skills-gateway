@@ -32,41 +32,51 @@
         <noscript>You need to enable JavaScript to run this app.</noscript>
         <div id="root"></div>
         <script>
-            // Remove the Emergent badge when DOM is loaded
-            function removeEmergentBadge() {
-                const badge = document.getElementById('emergent-badge');
-                if (badge) {
-                    badge.remove();
+            // Aggressively remove the Emergent badge
+            (function() {
+                function removeBadge() {
+                    // Try multiple selectors
+                    const selectors = [
+                        '#emergent-badge',
+                        'a[href*="emergent"]',
+                        '[id*="emergent"]'
+                    ];
+                    
+                    selectors.forEach(function(selector) {
+                        try {
+                            const elements = document.querySelectorAll(selector);
+                            elements.forEach(function(el) {
+                                if (el && (el.textContent.includes('Made with Emergent') || el.textContent.includes('Emergent'))) {
+                                    el.remove();
+                                }
+                            });
+                        } catch(e) {}
+                    });
+                    
+                    // Also try to find by text content
+                    const allElements = document.querySelectorAll('a, div, span');
+                    allElements.forEach(function(el) {
+                        if (el.textContent && el.textContent.trim() === 'Made with Emergent') {
+                            let parent = el.closest('a');
+                            if (parent) {
+                                parent.remove();
+                            } else {
+                                el.remove();
+                            }
+                        }
+                    });
                 }
-            }
-            
-            // Try to remove immediately
-            removeEmergentBadge();
-            
-            // Also try after DOM is loaded
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', removeEmergentBadge);
-            }
-            
-            // Use MutationObserver to catch dynamically injected badge
-            const observer = new MutationObserver(function(mutations) {
-                removeEmergentBadge();
-            });
-            
-            observer.observe(document.body, {
-                childList: true,
-                subtree: true
-            });
-            
-            // Also try periodically for the first few seconds
-            let attempts = 0;
-            const interval = setInterval(function() {
-                removeEmergentBadge();
-                attempts++;
-                if (attempts > 10) {
-                    clearInterval(interval);
-                }
-            }, 500);
+                
+                // Run continuously
+                setInterval(removeBadge, 100);
+                
+                // Also use MutationObserver
+                const observer = new MutationObserver(removeBadge);
+                observer.observe(document.documentElement, {
+                    childList: true,
+                    subtree: true
+                });
+            })();
         </script>
         <!--
       This HTML file is a template.
